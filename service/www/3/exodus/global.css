@@ -2563,13 +2563,14 @@ button.exotooltip_icon {
     background: var(--exoform-bg-color);
     border: 1px solid var(--exoform-border-color);
     color: var(--exotext-color);
-    padding: 6px 10px;
-    border-radius: 4px;
-    font-size: 14px;
+    padding: 10px 10px;
+    border-radius: var(--exoform-border-radius);
+    font-size: calc(var(--exoform-data-font-size) * 1.1);
     pointer-events: none;
     z-index: 1000;
     opacity: 0;
     transition: opacity 0.5s ease-in;
+    /* Tooltip Arrow */
     &::after {
         content: "";
         position: absolute;
