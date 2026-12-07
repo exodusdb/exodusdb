@@ -217,6 +217,8 @@ function APT_INSTALL {
 		    LogLevel info
 		    AddDefaultCharset utf-8
 		    Header set Cache-Control "max-age=300, public"
+		    #Email: Chrome 155+ deprecated event unload - 07/12/26
+		    Header set Permissions-Policy "unload=self"
 		    <Directory $HOME/hosts/$HOST_DIR/www/>
 		        Options +FollowSymLinks
 		        AllowOverride All
