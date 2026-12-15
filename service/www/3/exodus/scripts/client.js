@@ -8714,7 +8714,15 @@ function exoconfirm_startevent(event) {
 	if (event.type == 'copy')
 		return true
 
-	// Decide: keys on the popup div; form path only swallows (Esc if focus outside).
+	// Text-field paste/cut. copy is allowed above; paste was cancelled here
+	// while the confirm flight holds gblockevents, so nothing was inserted.
+	if (event.type == 'paste' || event.type == 'cut') {
+		var clipel = document.getElementById('exoconfirmdiv_textinput')
+		if (clipel && (event.target === clipel || document.activeElement === clipel))
+			return true
+	}
+
+	// Decide: keys on the popup div; form path only ignores (Esc if focus outside).
 	if (document.getElementById('decide_table1')
 		|| (confirmdiv.classList && confirmdiv.classList.contains('exoconfirm_decide'))) {
 		if (event.type != 'keydown')
@@ -8804,6 +8812,17 @@ function exoconfirm_keymap(event) {
 		// WRONG: fall through to bare O/C access letters below
 		return true
 	}
+
+	// Ctrl+V: Text field focused
+	if (istextinput && active && active.id == 'exoconfirmdiv_textinput'
+		&& !event.altKey
+		&& (event.ctrlKey || event.metaKey)
+		&& (keycode == 86 || keycode == 88 || keycode == 65 || keycode == 90))
+		return true
+	if (istextinput && active && active.id == 'exoconfirmdiv_textinput'
+		&& event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey
+		&& keycode == 45)
+		return true
 
 	// Space/Enter: footer button focused, or sole OK button (OK-only note/invalid).
 	// WRONG: bare Enter always positive on multi-button (silent OK with no highlight).
