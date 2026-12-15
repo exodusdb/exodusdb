@@ -7099,7 +7099,7 @@ var gblockevents_orphan_ms = 8000
 //   • plain wheel                 page scroll blocked; confirm body may scroll
 //                                 (decide list: option step via gdecide_onwheel)
 //   • touchmove outside scroll    blocked
-//   • form keydown/click path     blocked (startevent swallow) except above
+//   • form keydown/click path     blocked (startevent ignore) except above
 //
 // PRODUCT-SPECIFIC (popup owns the gesture):
 //   • colours Ctrl+wheel          continuum resolution N (colors.js — blocks zoom
@@ -7415,11 +7415,11 @@ function starteventhandler(eventfunctionname, functionx) {
 			// Popup isolation while gblockevents (modal / exclusive UI).
 			//
 			// Popups own their DOM events (confirm/decide, colours, calendar).
-			// Form path only asks: is a popup open? Then swallow form keys.
+			// Form path only asks: is a popup open? Then ignore form keys.
 			// Contract when a *startevent helper is present:
 			//   null  — that popup is not open
 			//   true  — allow browser default (e.g. copy); no form logic
-			//   false — swallow (exocancelevent)
+			//   false — ignore (exocancelevent)
 			// Calendar: keys on its div; form uses form_closepopups for Esc.
 			// ---------------------------------------------------------------
 			if (typeof exoconfirm_startevent == 'function') {
@@ -7445,7 +7445,7 @@ function starteventhandler(eventfunctionname, functionx) {
 			}
 
 			// Plain arrows while a keydown flight is still airborne (key-repeat):
-			// do not preventDefault — otherwise caret movement is swallowed and
+			// do not preventDefault — otherwise caret movement is ignored and
 			// fields feel unresponsive. Form field-to-field nav waits for idle.
 			if (event.type == 'keydown' && !event.altKey && !event.ctrlKey && !event.metaKey) {
 				var blockedkey = event.keyCode ? event.keyCode : event.which
@@ -8691,7 +8691,7 @@ function exoconfirm_plain_keydown(event) {
 		return
 	// WRONG: also preventDefault when r === true — kills character insertion
 	// if (event.preventDefault) event.preventDefault()
-	// Handled or swallow — do not let form path see this key
+	// Handled or ignore — do not let form path see this key
 	if (event.stopImmediatePropagation)
 		event.stopImmediatePropagation()
 	if (event.stopPropagation)
@@ -8702,9 +8702,9 @@ function exoconfirm_plain_keydown(event) {
 
 // Isolation for form path while confirm/decide is open (gblockevents / document_onkeydown).
 // Plain confirm keys are already handled in capture (above); this only:
-//   - swallows form shortcuts while any confirm is up
+//   - ignores form shortcuts while any confirm is up
 //   - Esc-cancels decide when focus is outside the popup
-// Return null = no confirm; true = allow browser; false = swallow form path.
+// Return null = no confirm; true = allow browser; false = ignore form path.
 function exoconfirm_startevent(event) {
 
 	var confirmdiv = document.getElementById('exoconfirmdiv')
@@ -8739,7 +8739,7 @@ function exoconfirm_startevent(event) {
 		return false
 	}
 
-	// Plain confirm while gblockevents: form path only swallows — capture owns Esc/Enter.
+	// Plain confirm while gblockevents: form path only ignores — capture owns Esc/Enter.
 	if (event.type != 'keydown')
 		return false
 	if (event.ctrlKey && (event.which == 67 || event.keyCode == 67))
@@ -8755,7 +8755,7 @@ function exoconfirm_startevent(event) {
 
 // Shared key map for plain confirm (OK/Yes/No/text). Used by capture handler.
 // null = not our event type / not open; true = allow browser (type/copy);
-// false = action taken or swallow.
+// false = action taken or ignore.
 function exoconfirm_keymap(event) {
 
 	if (!document.getElementById('exoconfirmdiv'))
@@ -8861,7 +8861,7 @@ function exoconfirm_keymap(event) {
 		return false
 	}
 
-	// Bare Enter/Space with nothing focused: swallow, do not invent a button press
+	// Bare Enter/Space with nothing focused: ignore, do not invent a button press
 
 	// CANCEL: Esc always; letter per accessLetter rules above
 	if (keycode == 27 || (accessLetter && keyletter == gexoconfirmletters[3])) {
@@ -8884,7 +8884,7 @@ function exoconfirm_keymap(event) {
 	return false
 }
 
-// document_onkeydown belt: swallow form keys while confirm open (capture already acted).
+// document_onkeydown belt: ignore form keys while confirm open (capture already acted).
 function exoconfirm_document_keydown(event) {
 	return exoconfirm_startevent(event)
 }
