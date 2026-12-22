@@ -257,7 +257,7 @@ function APT_INSTALL {
 :
 : Install QR code encoder
 : ───────────────────────
-	APT_INSTALL qrencoder
+	APT_INSTALL qrencode
 
 :
 : Determine local ip number for info
