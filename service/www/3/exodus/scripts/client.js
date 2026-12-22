@@ -12367,11 +12367,20 @@ async function exo_dict_tooltip(di, wiki_query_str) {
 	})
 
 	button.addEventListener('mouseleave', () => {
-		// remove blur before removing focal point so that focal_point wont be buried by flur for a split second
+		// remove blur before removing focal point so that focal_point wont be buried by blur for a split second
 		blur.classList.remove('exotooltip_blur_on')
 		tip.style.opacity = 0
 		focal_point(release)
 	})
+}
+
+async function exo_hash_str(str, length = 8) {
+	const data = new TextEncoder().encode(str);
+	const hashbuffer = await crypto.subtle.digest('SHA-256', data);
+	const hashhex = Array.from(new Uint8Array(hashbuffer))
+		.map(b => b.toString(16).padStart(2, '0'))
+		.join('');
+	return hashhex.slice(0, length);
 }
 
 //end of client.js
