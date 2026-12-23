@@ -950,7 +950,12 @@ function NUMBER(mode, value, params, display, forced_ndecs) {
     // OCONV used to skip this → "23,504.00" failed exonum (setx double-format / DECIMAL).
     try {
         if (typeof gbasefmt == 'string' && gbasefmt.substr(0, 2) == 'MC') {
-            value = String(value).replace(/\./g, '').replace(/,/g, '.')
+            //value = String(value).replace(/\./g, '').replace(/,/g, '.')
+            // External MC uses '.' as thousands. Internal amounts use '.' as the decimal.
+            // Strip on ICONV, and on OCONV only when a ',' decimal is still present.
+            var s = String(value)
+            if (mode == 'ICONV' || s.indexOf(',') >= 0)
+                value = s.replace(/\./g, '').replace(/,/g, '.')
         }
         else {
             if (typeof gthousands_regex != 'undefined' && gthousands_regex)
