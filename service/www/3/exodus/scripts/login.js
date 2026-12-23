@@ -36,7 +36,7 @@ async function formfunctions_onload() {
     gsystem = gsystem.toUpperCase()
     //save permanent default (pre-login hint; corrected from ap= after LOGIN below)
     document.cookie = 'EXODUSsystem=' + gsystem
-    
+
     //+'; path=/'
     //expires=Sun, 31 Dec 2100 23:59:59 GMT'
 
@@ -341,6 +341,9 @@ async function login_onclick() {
             //not really necessary since set above now
             exosetcookie('', 'EXODUSlogincode', glogincode, 'logincode')
             //loginalert('default set '+glogincode)
+
+            // Force refresh of an NEOSYS APP cookie (general.js: chk_einv_enabled())
+            await cookieStore.delete(glogincode + "EINV");
 
             //work out the starting location
             startinglocation = document.location.href.split('?')[1]
