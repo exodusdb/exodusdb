@@ -107,10 +107,10 @@ function killidle() {
 	sudo -u postgres psql <<-V0G0N
 		ALTER SYSTEM SET log_min_duration_statement TO 500;
 	V0G0N
-#:
-#: Restart postgresql
-#: ────────────────────────────────────────
-#	sudo service postgresql restart
+:
+: Restart postgresql
+: ────────────────────────────────────────
+	sudo service postgresql restart
 :
 : Show the new maxima
 : ────────────────────────────────────────
